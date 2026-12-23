@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="מערכת בדיקת זיקות מודרנית — חיפוש משלוחים, מעקב סטטוס בדיקות והנחות">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b14">
+  <title>בדיקת זיקות | מערכת לוגיסטית</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230ea5e9'/%3E%3Ccircle cx='12' cy='12' r='6' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m9.5 12 2 2 3.5-4' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- מניעת הבהוב ערכת נושא לפני טעינת ה-JS -->
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        theme = localStorage.getItem('zrikot-theme') ||
+          (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch (e) { /* אחסון חסום — נשתמש בברירת המחדל */ }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== סרגל עליון — נתיב מערכת, תאריך, שפה ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <div class="topbar__titles">
+          <p class="topbar__title">מערכת בדיקת זיקות</p>
+          <nav class="crumbs" aria-label="נתיב מערכת">
+            <ol>
+              <li>תצוגת מידע התחלתית</li>
+              <li>פק״מ</li>
+              <li>יחידות ספרנות</li>
+              <li aria-current="page">דוחות ויזואלי · גרסה 2</li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+
+      <div class="topbar__meta">
+        <span class="chip" id="clockChip" title="תאריך ושעה נוכחית">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="clockText">—</span>
+        </span>
+
+        <div class="lang-group" role="group" aria-label="בחירת שפה">
+          <button type="button" class="flag-btn" data-lang="en" title="English" aria-label="אנגלית">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" fill="#f5f7fa"/><g fill="#d64550"><rect y="0" width="18" height="1.6"/><rect y="3.2" width="18" height="1.6"/><rect y="6.4" width="18" height="1.6"/><rect y="9.6" width="18" height="1.6"/></g><rect width="8" height="6.4" fill="#3c5aa6"/></svg>
+          </button>
+          <button type="button" class="flag-btn" data-lang="ru" title="Русский" aria-label="רוסית">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="4" fill="#f5f7fa"/><rect y="4" width="18" height="4" fill="#3c5aa6"/><rect y="8" width="18" height="4" fill="#d64550"/></svg>
+          </button>
+          <button type="button" class="flag-btn" data-lang="he" title="עברית" aria-label="עברית" aria-pressed="true">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" fill="#f5f7fa"/><rect y="1.5" width="18" height="1.8" fill="#3c5aa6"/><rect y="8.7" width="18" height="1.8" fill="#3c5aa6"/><path d="M9 3.6 11 7H7Zm0 4.8L7 7h4Z" fill="none" stroke="#3c5aa6" stroke-width=".7"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="החלפת ערכת נושא">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <span class="chip chip--user" title="משתמש מחובר">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          אורח
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== ניווט צדדי ===== -->
+  <nav class="sidenav" aria-label="ניווט ראשי">
+    <ul class="sidenav__list">
+      <li><a href="#" class="sidenav__item" title="לוח בקרה"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span><span class="sidenav__label">ראשי</span></a></li>
+      <li><a href="#" class="sidenav__item sidenav__item--active" aria-current="page" title="בדיקת זיקות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span><span class="sidenav__label">בדיקות</span><span class="sidenav__badge" id="navBadge" hidden>0</span></a></li>
+      <li><a href="#" class="sidenav__item" title="היסטוריית בדיקות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><span class="sidenav__label">היסטוריה</span></a></li>
+      <li><a href="#" class="sidenav__item" title="דוחות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span class="sidenav__label">דוחות</span></a></li>
+      <li><a href="#" class="sidenav__item" title="הגדרות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></span><span class="sidenav__label">הגדרות</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="layout" id="main">
+
+    <!-- ===== כותרת עמוד ===== -->
+    <div class="page-head fade-in">
+      <h1 class="page-title">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="grad-text">בדיקת זיקות</span>
+      </h1>
+      <span class="sys-chip"><span class="sys-chip__dot" aria-hidden="true"></span>כל המערכות תקינות</span>
+    </div>
+
+    <!-- ===== אזור סינון — בהתאמה למסך המקורי ===== -->
+    <section class="card filter-card fade-in" style="animation-delay:60ms" aria-labelledby="filterTitle">
+      <span class="orb orb--1" aria-hidden="true"></span>
+      <span class="orb orb--2" aria-hidden="true"></span>
+
+      <h2 id="filterTitle" class="visually-hidden">פרמטרי חיפוש</h2>
+
+      <form id="searchForm" novalidate>
+        <!-- שורה 1: פרמטרים ראשיים -->
+        <div class="filter-row filter-row--main">
+          <div class="field">
+            <label for="suitNumber">מספר חליפה</label>
+            <input type="text" id="suitNumber" name="suitNumber" placeholder="—" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="kmSelect">פק״מ</label>
+            <div class="select-wrap">
+              <select id="kmSelect" name="kmSelect">
+                <option value="">כל הפק״מים</option>
+                <option value="01">פק״מ 01</option>
+                <option value="02">פק״מ 02</option>
+                <option value="03">פק״מ 03</option>
+              </select>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="linkNumber">מספר</label>
+            <input type="text" id="linkNumber" name="linkNumber" inputmode="numeric" placeholder="2117069" autocomplete="off" aria-describedby="linkHint">
+            <span class="field__hint" id="linkHint">מספר זיק</span>
+          </div>
+
+          <div class="field">
+            <label for="productionDate">תאריך הפקה</label>
+            <input type="date" id="productionDate" name="productionDate" value="2026-12-23">
+          </div>
+
+          <div class="field field--wide">
+            <label for="linkDesc">תיאור זיק</label>
+            <input type="text" id="linkDesc" name="linkDesc" placeholder="זיק 18.5 מגרשים בינים" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- שורה 2: מספר רשימה + כפתורי פעולה -->
+        <div class="filter-row filter-row--second">
+          <div class="field field--grow">
+            <label for="listNumber">מספר רשימה</label>
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="listNumber" name="listNumber" inputmode="numeric" placeholder="—" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--primary" id="searchBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              חפש
+            </button>
+            <button type="reset" class="btn btn--ghost" id="resetBtn">ניקוי</button>
+            <span class="filter-actions__sep" aria-hidden="true"></span>
+            <button type="button" class="btn btn--toggle btn--toggle-ok" id="filterOkBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              בדיקת זיקות תקין
+            </button>
+            <button type="button" class="btn btn--toggle btn--toggle-bad" id="filterBadBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              בדיקת זיקות לקוי
+            </button>
+          </div>
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <p class="note-line">
+          <span class="req-asterisk" aria-hidden="true">*</span>
+          מוצגות בדיקות זיקות מעודכנות בזמן אמת · לחיצה על כפתור סינון מפעילה סינון מיידי על התוצאות
+        </p>
+      </form>
+    </section>
+
+    <!-- ===== כרטיסי סיכום ===== -->
+    <section class="stats" aria-label="סיכום תוצאות">
+      <article class="stat-card stat-card--total fade-in" style="animation-delay:120ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statTotal">0</p>
+          <p class="stat-card__label">סה״כ רשומות</p>
+          <p class="stat-card__sub" id="statTotalSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--ok fade-in" style="animation-delay:180ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statOk">0</p>
+          <p class="stat-card__label">בדיקות תקינות</p>
+          <p class="stat-card__sub" id="statOkSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--warn fade-in" style="animation-delay:240ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statWarn">0</p>
+          <p class="stat-card__label">ממתינות לאישור</p>
+          <p class="stat-card__sub" id="statWarnSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--err fade-in" style="animation-delay:300ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statErr">0</p>
+          <p class="stat-card__label">שגיאות זיהוי</p>
+          <p class="stat-card__sub" id="statErrSub">—</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== פס כלים + תוצאות ===== -->
+    <section class="card results-card fade-in" style="animation-delay:360ms" aria-labelledby="resultsTitle">
+      <header class="results-card__head">
+        <h2 id="resultsTitle" class="section-title">תוצאות בדיקה</h2>
+
+        <div class="toolbar">
+          <div class="table-filter-wrap">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="filterInput" placeholder="סינון מהיר בטבלה…" aria-label="סינון מהיר בטבלת התוצאות">
+          </div>
+
+          <button type="button" class="btn btn--soft" id="expandAllBtn">הרחב / כווץ הכול</button>
+          <button type="button" class="btn btn--soft" id="exportBtn" title="ייצוא לקובץ CSV">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            ייצוא CSV
+          </button>
+        </div>
+      </header>
+
+      <p class="results-note" id="resultsNote" role="status">הרץ חיפוש כדי להציג תוצאות.</p>
+
+      <div class="groups" id="resultsContainer" hidden></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M8.5 8.5 13 13"/><path d="M13 8.5 8.5 13"/></svg>
+        </span>
+        <h3>לא נמצאו תוצאות</h3>
+        <p>נסה לשנות את תנאי החיפוש או לנקות את הסינון.</p>
+      </div>
+
+      <div class="loading" id="loadingState" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>בודק זיקות מול השרת…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 מערכת בדיקת זיקות · גרסה 4.0 · ממשק בקרה תפעולי</p>
+  </footer>
+
+  <!-- התראות צפות -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="מערכת בדיקת זיקות מודרנית — חיפוש משלוחים, מעקב סטטוס בדיקות והנחות">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b14">
+  <title>בדיקת זיקות | מערכת לוגיסטית</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230ea5e9'/%3E%3Ccircle cx='12' cy='12' r='6' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m9.5 12 2 2 3.5-4' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- מניעת הבהוב ערכת נושא לפני טעינת ה-JS -->
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        theme = localStorage.getItem('zrikot-theme') ||
+          (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch (e) { /* אחסון חסום — נשתמש בברירת המחדל */ }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+   מערכת בדיקת זיקות — עיצוב פרימיום "מרכז בקרה" (RTL)
+   גרסה 4.0 · בהתאמה למסך המקור + ממשק מודרני
+   ========================================================================== */
+
+/* ---------- משתני מערכת ---------- */
+:root {
+  --font-family: 'Heebo', 'Segoe UI', Tahoma, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --topbar-height: 62px;
+  --sidenav-width: 78px;
+  --transition: 200ms cubic-bezier(.4, 0, .2, 1);
+
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, .3);
+  --shadow-md: 0 8px 24px rgba(2, 6, 23, .35);
+  --shadow-lg: 0 18px 48px rgba(2, 6, 23, .5);
+
+  --brand-from: #0ea5e9;
+  --brand-to: #14b8a6;
+  --brand-glow: rgba(14, 165, 233, .35);
+
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #f87171;
+}
+
+/* ---------- ערכת נושא כהה (ברירת מחדל) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #070b14;
+  --bg-glow-1: rgba(59, 130, 246, .10);
+  --bg-glow-2: rgba(20, 184, 166, .08);
+
+  --surface: #0d1526;
+  --surface-2: #111c31;
+  --surface-3: #16233c;
+  --border: rgba(148, 163, 184, .14);
+  --border-strong: rgba(148, 163, 184, .25);
+
+  --text: #e7edf7;
+  --text-muted: #8da2c0;
+  --text-faint: #5c7089;
+
+  --primary: #60a5fa;
+  --primary-strong: #3b82f6;
+  --primary-soft: rgba(59, 130, 246, .16);
+
+  --ok-soft: rgba(52, 211, 153, .14);
+  --warn-soft: rgba(251, 191, 36, .14);
+  --err-soft: rgba(248, 113, 113, .14);
+
+  --row-hover: rgba(96, 165, 250, .06);
+  --thead-bg: rgba(148, 163, 184, .07);
+
+  --topbar-bg: rgba(10, 16, 30, .82);
+  --glass: rgba(13, 21, 38, .75);
+
+  --grad-text-from: #7dd3fc;
+  --grad-text-to: #5eead4;
+
+  --scrollbar-thumb: #22314d;
+}
+
+/* ---------- ערכת נושא בהירה ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f2f6fc;
+  --bg-glow-1: rgba(59, 130, 246, .08);
+  --bg-glow-2: rgba(20, 184, 166, .07);
+
+  --surface: #ffffff;
+  --surface-2: #f7faff;
+  --surface-3: #eef3fb;
+  --border: #e3eaf4;
+  --border-strong: #c9d6e8;
+
+  --text: #0f1b2d;
+  --text-muted: #5c6b85;
+  --text-faint: #8b99b0;
+
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --primary-soft: rgba(37, 99, 235, .10);
+
+  --ok-soft: rgba(16, 185, 129, .12);
+  --warn-soft: rgba(217, 119, 6, .12);
+  --err-soft: rgba(220, 38, 38, .10);
+
+  --row-hover: rgba(37, 99, 235, .045);
+  --thead-bg: #f4f8fd;
+
+  --topbar-bg: rgba(255, 255, 255, .85);
+  --glass: rgba(255, 255, 255, .8);
+
+  --grad-text-from: #0369a1;
+  --grad-text-to: #0f766e;
+
+  --shadow-sm: 0 1px 2px rgba(15, 27, 45, .05);
+  --shadow-md: 0 8px 24px rgba(15, 27, 45, .08);
+  --shadow-lg: 0 18px 48px rgba(15, 27, 45, .14);
+
+  --scrollbar-thumb: #c9d6e8;
+}
+
+/* ---------- איפוס בסיסי ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: .95rem;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 520px at 88% -8%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(900px 480px at 6% 108%, var(--bg-glow-2), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+h1, h2, h3, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, select { font-family: inherit; }
+
+::selection { background: var(--primary-soft); }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------- אנימציות ---------- */
+.fade-in { animation: fadeUp .55s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.row-in { animation: rowIn .4s ease both; }
+
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   סרגל עליון
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--topbar-height);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-theme="dark"] .topbar {
+  background: linear-gradient(90deg, rgba(9, 20, 34, .92), rgba(10, 44, 60, .9));
+  border-bottom-color: rgba(148, 163, 184, .12);
+}
+
+.topbar__inner {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  color: #fff;
+  box-shadow: 0 4px 16px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+  flex-shrink: 0;
+}
+
+.topbar__titles { min-width: 0; }
+
+.topbar__title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme="dark"] .topbar__title { color: #fff; }
+
+/* פירורי לחם — נתיב מערכת */
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-size: .71rem;
+  color: var(--text-faint);
+}
+
+:root[data-theme="dark"] .crumbs ol { color: #7e93b4; }
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-inline: 6px;
+  opacity: .55;
+}
+
+.crumbs li[aria-current="page"] { color: var(--primary); font-weight: 600; }
+
+.topbar__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+:root[data-theme="dark"] .chip {
+  background: rgba(148, 163, 184, .1);
+  border-color: rgba(148, 163, 184, .14);
+  color: #cdd9ec;
+}
+
+/* דגלי שפה */
+.lang-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.flag-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.flag-btn svg {
+  display: block;
+  border-radius: 2.5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .18);
+}
+
+.flag-btn:hover { transform: translateY(-1px) scale(1.06); }
+
+.flag-btn[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+/* כפתור החלפת ערכת נושא */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  transition: color var(--transition), border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.icon-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .icon-sun { display: none; }
+:root[data-theme="light"] .icon-moon { display: none; }
+
+/* ==========================================================================
+   ניווט צדדי
+   ========================================================================== */
+.sidenav {
+  position: fixed;
+  top: var(--topbar-height);
+  right: 0;
+  bottom: 0;
+  width: var(--sidenav-width);
+  background: var(--surface);
+  border-inline-start: 1px solid var(--border);
+  z-index: 40;
+  padding-top: var(--space-4);
+}
+
+.sidenav__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidenav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 62px;
+  padding: 10px 4px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.sidenav__item:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.sidenav__item--active {
+  background: linear-gradient(135deg, var(--primary-soft), transparent);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.sidenav__item--active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  top: 22%;
+  height: 56%;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--brand-from), var(--brand-to));
+  box-shadow: 0 0 12px var(--brand-glow);
+}
+
+.sidenav__icon { display: grid; place-items: center; }
+
+.sidenav__label { font-size: .67rem; }
+
+.sidenav__badge {
+  position: absolute;
+  top: 4px;
+  left: 9px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #f87171, #ef4444);
+  color: #fff;
+  font-size: .64rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, .45);
+}
+
+/* ==========================================================================
+   פריסה ראשית
+   ========================================================================== */
+.layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  padding-inline-end: calc(var(--sidenav-width) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---------- כותרת עמוד ---------- */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  color: var(--text);
+}
+
+.page-title svg { color: var(--primary); }
+
+.grad-text {
+  background: linear-gradient(92deg, var(--grad-text-from), var(--grad-text-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.sys-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.sys-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: pulse 2.2s infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .5); }
+  70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* ---------- כרטיס בסיס ---------- */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   כרטיסי סינון — בהתאמה למסך המקורי
+   ========================================================================== */
+.filter-card { padding: var(--space-5) var(--space-6); }
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(46px);
+  pointer-events: none;
+  opacity: .5;
+}
+
+.orb--1 {
+  width: 220px;
+  height: 220px;
+  top: -110px;
+  inset-inline-start: -70px;
+  background: radial-gradient(circle, var(--brand-from), transparent 70%);
+}
+
+.orb--2 {
+  width: 180px;
+  height: 180px;
+  bottom: -90px;
+  inset-inline-end: 12%;
+  background: radial-gradient(circle, var(--brand-to), transparent 70%);
+}
+
+.filter-row {
+  display: grid;
+  gap: var(--space-4);
+  position: relative;
+}
+
+.filter-row--main {
+  grid-template-columns: 1fr 1fr 1fr 1.1fr 1.6fr;
+  align-items: end;
+}
+
+.filter-row--second {
+  display: flex;
+  align-items: end;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border);
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field--grow { flex: 1; max-width: 340px; }
+
+.field--wide { min-width: 0; }
+
+.field label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field input,
+.select-wrap select {
+  height: 42px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: .92rem;
+  color: var(--text);
+  width: 100%;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.field input::placeholder { color: var(--text-faint); }
+
+.field input:hover,
+.select-wrap select:hover { border-color: var(--border-strong); }
+
+.field input:focus,
+.select-wrap select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--primary-soft), 0 0 24px rgba(59, 130, 246, .12);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--err);
+  box-shadow: 0 0 0 4px var(--err-soft);
+}
+
+.field__hint {
+  font-size: .71rem;
+  color: var(--text-faint);
+}
+
+/* select מותאם עם צ׳ירון */
+.select-wrap { position: relative; }
+
+.select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 36px;
+  cursor: pointer;
+}
+
+.select-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+/* כפתורי פעולה בשורה השנייה */
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+}
+
+.filter-actions__sep {
+  width: 1px;
+  height: 26px;
+  background: var(--border-strong);
+  margin-inline: 6px;
+}
+
+.form-error {
+  margin-top: var(--space-4);
+  padding: 11px 15px;
+  border-radius: var(--radius-md);
+  background: var(--err-soft);
+  color: var(--err);
+  font-size: .87rem;
+  font-weight: 600;
+  border: 1px solid rgba(248, 113, 113, .3);
+}
+
+.note-line {
+  margin-top: var(--space-4);
+  font-size: .78rem;
+  color: var(--text-faint);
+}
+
+.req-asterisk {
+  color: var(--primary);
+  font-weight: 800;
+  margin-inline-end: 4px;
+}
+
+/* ==========================================================================
+   כפתורים
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: .9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform var(--transition), box-shadow var(--transition), filter var(--transition), background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  color: #fff;
+  box-shadow: 0 6px 20px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 10px 28px var(--brand-glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transform: translateY(-1px);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.btn--soft {
+  height: 38px;
+  padding: 0 15px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: .84rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.btn--soft:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* כפתורי טוגל סינון — תקין / לקוי */
+.btn--toggle {
+  height: 38px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.btn--toggle-ok svg { color: var(--ok); }
+.btn--toggle-bad svg { color: var(--err); }
+
+.btn--toggle:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+.btn--toggle-ok[aria-pressed="true"] {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+  box-shadow: 0 0 16px rgba(52, 211, 153, .2);
+}
+
+.btn--toggle-bad[aria-pressed="true"] {
+  background: var(--err-soft);
+  border-color: var(--err);
+  color: var(--err);
+  box-shadow: 0 0 16px rgba(248, 113, 113, .2);
+}
+
+:root[data-theme="light"] .btn--toggle-ok[aria-pressed="true"] { color: #047857; }
+:root[data-theme="light"] .btn--toggle-bad[aria-pressed="true"] { color: #b91c1c; }
+
+/* ==========================================================================
+   כרטיסי סטטיסטיקה
+   ========================================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+.stat-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  opacity: .85;
+}
+
+.stat-card--total::after { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+.stat-card--ok::after    { background: linear-gradient(180deg, #34d399, #10b981); }
+.stat-card--warn::after  { background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+.stat-card--err::after   { background: linear-gradient(180deg, #f87171, #ef4444); }
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.stat-card--total .stat-card__icon { background: var(--primary-soft); color: #60a5fa; box-shadow: 0 0 18px rgba(59, 130, 246, .18); }
+.stat-card--ok    .stat-card__icon { background: var(--ok-soft);   color: var(--ok); box-shadow: 0 0 18px rgba(52, 211, 153, .15); }
+.stat-card--warn  .stat-card__icon { background: var(--warn-soft); color: var(--warn); box-shadow: 0 0 18px rgba(251, 191, 36, .15); }
+.stat-card--err   .stat-card__icon { background: var(--err-soft);  color: var(--err); box-shadow: 0 0 18px rgba(248, 113, 113, .15); }
+
+:root[data-theme="light"] .stat-card--total .stat-card__icon { color: #2563eb; }
+:root[data-theme="light"] .stat-card--ok    .stat-card__icon { color: #059669; }
+:root[data-theme="light"] .stat-card--warn  .stat-card__icon { color: #d97706; }
+:root[data-theme="light"] .stat-card--err   .stat-card__icon { color: #dc2626; }
+
+.stat-card__body { min-width: 0; }
+
+.stat-card__value {
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card__label {
+  font-size: .8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stat-card__sub {
+  font-size: .7rem;
+  color: var(--text-faint);
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+   כרטיס תוצאות
+   ========================================================================== */
+.results-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.section-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--brand-from), var(--brand-to));
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* שדות חיפוש עגולים (סינון מהיר + מספר רשימה) */
+.search-input-wrap,
+.table-filter-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrap svg,
+.table-filter-wrap svg {
+  position: absolute;
+  right: 13px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.search-input-wrap input,
+.table-filter-wrap input {
+  height: 38px;
+  width: 290px;
+  max-width: 100%;
+  padding: 0 37px 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  font-size: .86rem;
+  color: var(--text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.search-input-wrap input::placeholder,
+.table-filter-wrap input::placeholder { color: var(--text-faint); }
+
+.search-input-wrap input:focus,
+.table-filter-wrap input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.results-note {
+  padding: 13px var(--space-5);
+  color: var(--text-muted);
+  font-size: .87rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ==========================================================================
+   קבוצות תוצאה
+   ========================================================================== */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.group {
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--group-accent, var(--primary));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 13px 18px;
+  background: transparent;
+  border: none;
+  text-align: start;
+  font-size: .95rem;
+  color: var(--text);
+  transition: background var(--transition);
+}
+
+.group__header:hover { background: var(--row-hover); }
+
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+
+.group__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--group-accent, var(--primary));
+}
+
+.group__chevron {
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+  color: var(--text-faint);
+}
+
+.group[data-collapsed="true"] .group__chevron { transform: rotate(-90deg); }
+
+.group__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* כינוס חלק */
+.group__body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .34s cubic-bezier(.4, 0, .2, 1);
+}
+
+.group[data-collapsed="true"] .group__body { grid-template-rows: 0fr; }
+
+.group__body-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   טבלאות
+   ========================================================================== */
+.table-wrap { overflow-x: auto; }
+
+.data-table {
+  width: 100%;
+  min-width: 940px;
+  border-collapse: collapse;
+  font-size: .86rem;
+}
+
+.data-table th {
+  padding: 10px 16px;
+  background: var(--thead-bg);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: .74rem;
+  letter-spacing: .03em;
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+.data-table tbody tr { transition: background var(--transition); }
+
+.data-table tbody tr:hover { background: var(--row-hover); }
+
+.data-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--group-accent, var(--primary));
+}
+
+.cell-mono {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: start;
+  letter-spacing: .02em;
+}
+
+.cell-sap { font-weight: 700; }
+
+/* ---------- תגי סטטוס עם נקודה ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 13px;
+  border-radius: var(--radius-full);
+  font-size: .76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.badge--ok   { background: var(--ok-soft);   color: var(--ok); }
+.badge--warn { background: var(--warn-soft); color: var(--warn); }
+.badge--err  { background: var(--err-soft);  color: var(--err); }
+
+:root[data-theme="light"] .badge--ok   { color: #047857; }
+:root[data-theme="light"] .badge--warn { color: #b45309; }
+:root[data-theme="light"] .badge--err  { color: #b91c1c; }
+
+/* ---------- סמל סטטוס עיגולי ("בעצב") ---------- */
+.status-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.status-icon--ok   { background: var(--ok-soft);   color: var(--ok);   box-shadow: 0 0 14px rgba(52, 211, 153, .22); }
+.status-icon--warn { background: var(--warn-soft); color: var(--warn); box-shadow: 0 0 14px rgba(251, 191, 36, .22); }
+.status-icon--err  { background: var(--err-soft);  color: var(--err);  box-shadow: 0 0 14px rgba(248, 113, 113, .22); }
+
+/* ==========================================================================
+   מצב ריק / טעינה
+   ========================================================================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-faint);
+}
+
+.empty-state h3 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.empty-state p { font-size: .87rem; }
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  color: var(--text-muted);
+}
+
+.spinner {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.spinner::before,
+.spinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+.spinner::before {
+  border-top-color: var(--brand-from);
+  border-right-color: var(--brand-to);
+  animation: spin 1s linear infinite;
+}
+
+.spinner::after {
+  inset: 7px;
+  border-bottom-color: var(--primary-soft);
+  animation: spin 1.4s linear infinite reverse;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ==========================================================================
+   פוטר
+   ========================================================================== */
+.footer {
+  padding: var(--space-5);
+  padding-inline-end: calc(var(--sidenav-width) + var(--space-5));
+  text-align: center;
+  color: var(--text-faint);
+  font-size: .78rem;
+}
+
+/* ==========================================================================
+   התראות (Toast)
+   ========================================================================== */
+.toast-region {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 270px;
+  max-width: 400px;
+  padding: 13px 18px;
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: .87rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: toast-in .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.toast::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.toast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: right;
+  animation: toast-progress 3.4s linear forwards;
+}
+
+.toast--success::before { background: var(--ok); }
+.toast--success::after  { background: var(--ok); }
+.toast--error::before   { background: var(--err); }
+.toast--error::after    { background: var(--err); }
+.toast--info::before    { background: var(--primary); }
+.toast--info::after     { background: var(--primary); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+.toast.is-leaving { animation: toast-out .28s ease forwards; }
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(14px) scale(.97); }
+}
+
+/* ==========================================================================
+   רספונסיביות
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .filter-row--main { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 1024px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  :root { --sidenav-width: 0px; }
+
+  .topbar__inner { padding: 0 var(--space-4); }
+  .crumbs { display: none; }
+  .chip--user { display: none; }
+  #clockChip { display: none; }
+
+  .sidenav {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 64px;
+    border-inline-start: none;
+    border-top: 1px solid var(--border);
+    padding: 0;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .sidenav__list {
+    flex-direction: row;
+    justify-content: space-around;
+    height: 100%;
+    gap: 0;
+  }
+
+  .sidenav__item { width: auto; padding: 8px 14px; }
+
+  .sidenav__item--active::before {
+    inset-inline-start: 50%;
+    transform: translateX(50%);
+    top: auto;
+    bottom: -1px;
+    width: 26px;
+    height: 3px;
+  }
+
+  .layout {
+    padding: var(--space-4);
+    padding-inline-end: var(--space-4);
+    padding-bottom: 84px;
+    gap: var(--space-4);
+  }
+
+  .filter-card { padding: var(--space-5) var(--space-4); }
+
+  .filter-row--main { grid-template-columns: 1fr 1fr; }
+
+  .filter-row--second { flex-direction: column; align-items: stretch; }
+  .field--grow { max-width: none; }
+  .filter-actions { margin-inline-start: 0; justify-content: stretch; }
+  .filter-actions .btn { flex: 1; }
+  .filter-actions__sep { display: none; }
+
+  .footer {
+    padding-inline-end: var(--space-4);
+    padding-bottom: 80px;
+  }
+
+  .stats { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .stat-card { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .stat-card__value { font-size: 1.35rem; }
+
+  .results-card__head { flex-direction: column; align-items: stretch; }
+  .toolbar { justify-content: stretch; }
+  .table-filter-wrap { flex: 1; }
+  .table-filter-wrap input { width: 100%; }
+
+  .groups { padding: var(--space-4) var(--space-3); }
+
+  .group__header { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .group__meta { justify-content: flex-start; }
+
+  .toast-region { left: 12px; right: 12px; bottom: 76px; }
+  .toast { max-width: none; min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr; }
+  .topbar__title { font-size: .92rem; }
+  .page-title { font-size: 1.25rem; }
+  .filter-row--main { grid-template-columns: 1fr; }
+}
+
+/* ---------- העדפת משתמש: הפחתת אנימציות ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ===== סרגל עליון — נתיב מערכת, תאריך, שפה ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <div class="topbar__titles">
+          <p class="topbar__title">מערכת בדיקת זיקות</p>
+          <nav class="crumbs" aria-label="נתיב מערכת">
+            <ol>
+              <li>תצוגת מידע התחלתית</li>
+              <li>פק״מ</li>
+              <li>יחידות ספרנות</li>
+              <li aria-current="page">דוחות ויזואלי · גרסה 2</li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+
+      <div class="topbar__meta">
+        <span class="chip" id="clockChip" title="תאריך ושעה נוכחית">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="clockText">—</span>
+        </span>
+
+        <div class="lang-group" role="group" aria-label="בחירת שפה">
+          <button type="button" class="flag-btn" data-lang="en" title="English" aria-label="אנגלית">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" fill="#f5f7fa"/><g fill="#d64550"><rect y="0" width="18" height="1.6"/><rect y="3.2" width="18" height="1.6"/><rect y="6.4" width="18" height="1.6"/><rect y="9.6" width="18" height="1.6"/></g><rect width="8" height="6.4" fill="#3c5aa6"/></svg>
+          </button>
+          <button type="button" class="flag-btn" data-lang="ru" title="Русский" aria-label="רוסית">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="4" fill="#f5f7fa"/><rect y="4" width="18" height="4" fill="#3c5aa6"/><rect y="8" width="18" height="4" fill="#d64550"/></svg>
+          </button>
+          <button type="button" class="flag-btn" data-lang="he" title="עברית" aria-label="עברית" aria-pressed="true">
+            <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" fill="#f5f7fa"/><rect y="1.5" width="18" height="1.8" fill="#3c5aa6"/><rect y="8.7" width="18" height="1.8" fill="#3c5aa6"/><path d="M9 3.6 11 7H7Zm0 4.8L7 7h4Z" fill="none" stroke="#3c5aa6" stroke-width=".7"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="החלפת ערכת נושא">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <span class="chip chip--user" title="משתמש מחובר">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          אורח
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== ניווט צדדי ===== -->
+  <nav class="sidenav" aria-label="ניווט ראשי">
+    <ul class="sidenav__list">
+      <li><a href="#" class="sidenav__item" title="לוח בקרה"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span><span class="sidenav__label">ראשי</span></a></li>
+      <li><a href="#" class="sidenav__item sidenav__item--active" aria-current="page" title="בדיקת זיקות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></span><span class="sidenav__label">בדיקות</span><span class="sidenav__badge" id="navBadge" hidden>0</span></a></li>
+      <li><a href="#" class="sidenav__item" title="היסטוריית בדיקות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><span class="sidenav__label">היסטוריה</span></a></li>
+      <li><a href="#" class="sidenav__item" title="דוחות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span class="sidenav__label">דוחות</span></a></li>
+      <li><a href="#" class="sidenav__item" title="הגדרות"><span class="sidenav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></span><span class="sidenav__label">הגדרות</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="layout" id="main">
+
+    <!-- ===== כותרת עמוד ===== -->
+    <div class="page-head fade-in">
+      <h1 class="page-title">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        <span class="grad-text">בדיקת זיקות</span>
+      </h1>
+      <span class="sys-chip"><span class="sys-chip__dot" aria-hidden="true"></span>כל המערכות תקינות</span>
+    </div>
+
+    <!-- ===== אזור סינון — בהתאמה למסך המקורי ===== -->
+    <section class="card filter-card fade-in" style="animation-delay:60ms" aria-labelledby="filterTitle">
+      <span class="orb orb--1" aria-hidden="true"></span>
+      <span class="orb orb--2" aria-hidden="true"></span>
+
+      <h2 id="filterTitle" class="visually-hidden">פרמטרי חיפוש</h2>
+
+      <form id="searchForm" novalidate>
+        <!-- שורה 1: פרמטרים ראשיים -->
+        <div class="filter-row filter-row--main">
+          <div class="field">
+            <label for="suitNumber">מספר חליפה</label>
+            <input type="text" id="suitNumber" name="suitNumber" placeholder="—" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="kmSelect">פק״מ</label>
+            <div class="select-wrap">
+              <select id="kmSelect" name="kmSelect">
+                <option value="">כל הפק״מים</option>
+                <option value="01">פק״מ 01</option>
+                <option value="02">פק״מ 02</option>
+                <option value="03">פק״מ 03</option>
+              </select>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="linkNumber">מספר</label>
+            <input type="text" id="linkNumber" name="linkNumber" inputmode="numeric" placeholder="2117069" autocomplete="off" aria-describedby="linkHint">
+            <span class="field__hint" id="linkHint">מספר זיק</span>
+          </div>
+
+          <div class="field">
+            <label for="productionDate">תאריך הפקה</label>
+            <input type="date" id="productionDate" name="productionDate" value="2026-12-23">
+          </div>
+
+          <div class="field field--wide">
+            <label for="linkDesc">תיאור זיק</label>
+            <input type="text" id="linkDesc" name="linkDesc" placeholder="זיק 18.5 מגרשים בינים" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- שורה 2: מספר רשימה + כפתורי פעולה -->
+        <div class="filter-row filter-row--second">
+          <div class="field field--grow">
+            <label for="listNumber">מספר רשימה</label>
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="listNumber" name="listNumber" inputmode="numeric" placeholder="—" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--primary" id="searchBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              חפש
+            </button>
+            <button type="reset" class="btn btn--ghost" id="resetBtn">ניקוי</button>
+            <span class="filter-actions__sep" aria-hidden="true"></span>
+            <button type="button" class="btn btn--toggle btn--toggle-ok" id="filterOkBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              בדיקת זיקות תקין
+            </button>
+            <button type="button" class="btn btn--toggle btn--toggle-bad" id="filterBadBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              בדיקת זיקות לקוי
+            </button>
+          </div>
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <p class="note-line">
+          <span class="req-asterisk" aria-hidden="true">*</span>
+          מוצגות בדיקות זיקות מעודכנות בזמן אמת · לחיצה על כפתור סינון מפעילה סינון מיידי על התוצאות
+        </p>
+      </form>
+    </section>
+
+    <!-- ===== כרטיסי סיכום ===== -->
+    <section class="stats" aria-label="סיכום תוצאות">
+      <article class="stat-card stat-card--total fade-in" style="animation-delay:120ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statTotal">0</p>
+          <p class="stat-card__label">סה״כ רשומות</p>
+          <p class="stat-card__sub" id="statTotalSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--ok fade-in" style="animation-delay:180ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statOk">0</p>
+          <p class="stat-card__label">בדיקות תקינות</p>
+          <p class="stat-card__sub" id="statOkSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--warn fade-in" style="animation-delay:240ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statWarn">0</p>
+          <p class="stat-card__label">ממתינות לאישור</p>
+          <p class="stat-card__sub" id="statWarnSub">—</p>
+        </div>
+      </article>
+
+      <article class="stat-card stat-card--err fade-in" style="animation-delay:300ms">
+        <span class="stat-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        </span>
+        <div class="stat-card__body">
+          <p class="stat-card__value" id="statErr">0</p>
+          <p class="stat-card__label">שגיאות זיהוי</p>
+          <p class="stat-card__sub" id="statErrSub">—</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== פס כלים + תוצאות ===== -->
+    <section class="card results-card fade-in" style="animation-delay:360ms" aria-labelledby="resultsTitle">
+      <header class="results-card__head">
+        <h2 id="resultsTitle" class="section-title">תוצאות בדיקה</h2>
+
+        <div class="toolbar">
+          <div class="table-filter-wrap">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="filterInput" placeholder="סינון מהיר בטבלה…" aria-label="סינון מהיר בטבלת התוצאות">
+          </div>
+
+          <button type="button" class="btn btn--soft" id="expandAllBtn">הרחב / כווץ הכול</button>
+          <button type="button" class="btn btn--soft" id="exportBtn" title="ייצוא לקובץ CSV">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            ייצוא CSV
+          </button>
+        </div>
+      </header>
+
+      <p class="results-note" id="resultsNote" role="status">הרץ חיפוש כדי להציג תוצאות.</p>
+
+      <div class="groups" id="resultsContainer" hidden></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M8.5 8.5 13 13"/><path d="M13 8.5 8.5 13"/></svg>
+        </span>
+        <h3>לא נמצאו תוצאות</h3>
+        <p>נסה לשנות את תנאי החיפוש או לנקות את הסינון.</p>
+      </div>
+
+      <div class="loading" id="loadingState" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>בודק זיקות מול השרת…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 מערכת בדיקת זיקות · גרסה 4.0 · ממשק בקרה תפעולי</p>
+  </footer>
+
+  <!-- התראות צפות -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script>
+/* ==========================================================================
+   מערכת בדיקת זיקות — לוגיקת אפליקציה (גרסה 4.0)
+   בהתאמה למסך המקור: פרמטרים, טוגלי תקין/לקוי, עמודות מקוריות
+   ========================================================================== */
+'use strict';
+
+(() => {
+  /* ---------------- נתוני הדגמה (מחוף מסך SAP) ---------------- */
+  const DEMO_ROWS = [
+    // משלוח 8
+    { group: 'משלוח 8',  sap: '7213910', suit: '7213910', km: '01', list: '9001', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בדיקת מומחה',     uploadDate: '0090', execTime: '23/12/2026 17:07', checkStatus: 'ok',   approval: 'בהן' },
+    { group: 'משלוח 8',  sap: '7213910', suit: '7213910', km: '01', list: '9002', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בדיקת מסלקים',     uploadDate: '0130', execTime: '23/12/2026 17:07', checkStatus: 'ok',   approval: 'בהן' },
+    { group: 'משלוח 8',  sap: '7213910', suit: '7213910', km: '01', list: '9003', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בדיקת מומחה',     uploadDate: '0090', execTime: '23/12/2026 17:07', checkStatus: 'err',  approval: 'נדרש אישור' },
+    { group: 'משלוח 8',  sap: '7213910', suit: '7213910', km: '01', list: '9004', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בקרת טמפרטורה',   uploadDate: '0110', execTime: '23/12/2026 17:07', checkStatus: 'warn', approval: 'בהן' },
+    // משלוח 10
+    { group: 'משלוח 10', sap: '7213910', suit: '7213910', km: '02', list: '9005', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בדיקת מומחה',     uploadDate: '0090', execTime: '24/12/2026 17:08', checkStatus: 'ok',   approval: 'בהן' },
+    { group: 'משלוח 10', sap: '7213910', suit: '7213910', km: '02', list: '9006', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'בדיקת מסלקים',     uploadDate: '0130', execTime: '24/12/2026 17:08', checkStatus: 'ok',   approval: 'בהן' },
+    // יום
+    { group: 'יום', sap: '7213910', suit: '7213910', km: '03', list: '9007', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'אומת בקרה יומית', uploadDate: '0070', execTime: '23/12/2026 17:08', checkStatus: 'ok',   approval: 'בהן' },
+    { group: 'יום', sap: '7213910', suit: '7213910', km: '03', list: '9008', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'אומת בקרה יומית', uploadDate: '0080', execTime: '23/12/2026 17:08', checkStatus: 'err',  approval: 'נדרש אישור' },
+    { group: 'יום', sap: '7213910', suit: '7213910', km: '03', list: '9009', link: '2117069', desc: 'זיק 18.5 מגרשים בינים', note: 'אומת בקרה יומית', uploadDate: '0060', execTime: '23/12/2026 17:08', checkStatus: 'warn', approval: 'בהן' },
+  ];
+
+  const STATUS_META = {
+    ok:   { label: 'תקין',  icon: 'status-icon--ok',   svg: '<path d="M20 6 9 17l-5-5"/>' },
+    warn: { label: 'ממתין', icon: 'status-icon--warn', svg: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    err:  { label: 'שגיאה', icon: 'status-icon--err',  svg: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>' },
+  };
+
+  const APPROVAL_META = {
+    'בהן':        { cls: 'badge--ok' },
+    'נדרש אישור': { cls: 'badge--warn' },
+  };
+
+  /* צבעי מבטא לסדרת הקבוצות */
+  const GROUP_ACCENTS = ['#38bdf8', '#2dd4bf', '#fbbf24', '#fb923c', '#34d399'];
+
+  const GROUP_ICONS = {
+    truck: '<path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    box: '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
+  };
+
+  function groupIconFor(name) {
+    if (name.includes('משלוח')) return GROUP_ICONS.truck;
+    if (name.includes('יום')) return GROUP_ICONS.calendar;
+    return GROUP_ICONS.box;
+  }
+
+  /* ---------------- הפניות לאלמנטים ---------------- */
+  const $ = (sel) => document.querySelector(sel);
+
+  const searchForm     = $('#searchForm');
+  const suitInput      = $('#suitNumber');
+  const kmSelect       = $('#kmSelect');
+  const linkInput      = $('#linkNumber');
+  const dateInput      = $('#productionDate');
+  const descInput      = $('#linkDesc');
+  const listInput      = $('#listNumber');
+  const formError      = $('#formError');
+  const loadingState   = $('#loadingState');
+  const emptyState     = $('#emptyState');
+  const resultsContainer = $('#resultsContainer');
+  const resultsNote    = $('#resultsNote');
+  const filterInput    = $('#filterInput');
+  const exportBtn      = $('#exportBtn');
+  const expandAllBtn   = $('#expandAllBtn');
+  const clockText      = $('#clockText');
+  const navBadge       = $('#navBadge');
+  const toastRegion    = $('#toastRegion');
+  const themeToggle    = $('#themeToggle');
+  const filterOkBtn    = $('#filterOkBtn');
+  const filterBadBtn   = $('#filterBadBtn');
+
+  const statEls = {
+    total: $('#statTotal'),
+    ok:    $('#statOk'),
+    warn:  $('#statWarn'),
+    err:   $('#statErr'),
+  };
+
+  const subEls = {
+    total: $('#statTotalSub'),
+    ok:    $('#statOkSub'),
+    warn:  $('#statWarnSub'),
+    err:   $('#statErrSub'),
+  };
+
+  let allRows = [];          // תוצאות החיפוש האחרון (צד שרת)
+  let statusFilter = 'all';  // 'all' | 'ok' | 'bad' — טוגלי תקין/לקוי
+  let allExpanded = true;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==========================================================================
+     ערכת נושא — כהה/בהירה עם שמירה מקומית
+     ========================================================================== */
+  const THEME_KEY = 'zrikot-theme';
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* אחסון חסום — לא קריטי */ }
+    const nextLabel = theme === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה';
+    themeToggle.setAttribute('aria-label', nextLabel);
+    themeToggle.title = nextLabel;
+  }
+
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ==========================================================================
+     דגלי שפה — סימון השפה הפעילה + משוב
+     ========================================================================== */
+  document.querySelectorAll('.flag-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lang = btn.dataset.lang;
+      if (lang === 'he') {
+        showToast('הממשק כבר מוצג בעברית.', 'info');
+        return;
+      }
+      showToast('ממשק רב-לשוני יופעל בגרסה הבאה.', 'info');
+    });
+  });
+
+  /* ==========================================================================
+     שעון חי
+     ========================================================================== */
+  function updateClock() {
+    const now = new Date();
+    const datePart = now.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const timePart = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    clockText.textContent = `${datePart} · ${timePart}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ==========================================================================
+     התראות (Toast)
+     ========================================================================== */
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.setAttribute('role', 'status');
+    toast.textContent = message;
+    toastRegion.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('is-leaving');
+      toast.addEventListener('animationend', () => toast.remove(), { once: true });
+    }, 3400);
+  }
+
+  /* ==========================================================================
+     עזרים לשון ומספרים
+     ========================================================================== */
+  function plural(count, singular, pluralForm) {
+    return count === 1 ? singular : `${count} ${pluralForm}`;
+  }
+
+  function animateValue(el, target) {
+    const start = parseInt(el.textContent, 10) || 0;
+    if (start === target || reducedMotion) {
+      el.textContent = target;
+      return;
+    }
+    const duration = 650;
+    const t0 = performance.now();
+    function step(t) {
+      const p = Math.min((t - t0) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(start + (target - start) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = String(value);
+    return div.innerHTML;
+  }
+
+  /* ==========================================================================
+     ולידציית טופס
+     ========================================================================== */
+  function validateNumericField(input, label) {
+    const value = input.value.trim();
+    if (value && !/^\d{4,10}$/.test(value)) {
+      formError.textContent = `${label} חייב להכיל ספרות בלבד (4–10 ספרות).`;
+      formError.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      return false;
+    }
+    input.removeAttribute('aria-invalid');
+    return true;
+  }
+
+  function validateForm() {
+    const okLink = validateNumericField(linkInput, 'מספר זיק');
+    const okList = validateNumericField(listInput, 'מספר רשימה');
+
+    if (!okLink || !okList) return false;
+
+    formError.hidden = true;
+    return true;
+  }
+
+  /* ==========================================================================
+     טוגלים — סינון תקין / לקוי (בלעדיים זה לזה)
+     ========================================================================== */
+  function setStatusFilter(next) {
+    statusFilter = statusFilter === next ? 'all' : next;
+    filterOkBtn.setAttribute('aria-pressed', String(statusFilter === 'ok'));
+    filterBadBtn.setAttribute('aria-pressed', String(statusFilter === 'bad'));
+    applyFilter();
+  }
+
+  filterOkBtn.addEventListener('click', () => setStatusFilter('ok'));
+  filterBadBtn.addEventListener('click', () => setStatusFilter('bad'));
+
+  function statusPasses(status) {
+    if (statusFilter === 'ok') return status === 'ok';
+    if (statusFilter === 'bad') return status !== 'ok';
+    return true;
+  }
+
+  /* ==========================================================================
+     בניית שורה לטבלה — עמודות בהתאמה למסך המקור
+     ========================================================================== */
+  function buildRow(row) {
+    const status = STATUS_META[row.checkStatus] || STATUS_META.warn;
+    const approval = APPROVAL_META[row.approval] || { cls: 'badge--warn' };
+
+    const tr = document.createElement('tr');
+    tr.className = 'row-in';
+    tr.dataset.status = row.checkStatus;
+    tr.dataset.searchText = `${row.sap} ${row.link} ${row.desc} ${row.note}`.toLowerCase();
+    tr.innerHTML = `
+      <td class="cell-mono cell-sap">${escapeHtml(row.sap)}</td>
+      <td class="cell-mono">${escapeHtml(row.link)}</td>
+      <td>${escapeHtml(row.note)}</td>
+      <td>
+        <span class="status-icon ${status.icon}" role="img" aria-label="בעצב — סטטוס בדיקה: ${status.label}" title="${status.label}">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${status.svg}</svg>
+        </span>
+      </td>
+      <td><span class="badge ${approval.cls}">${escapeHtml(row.approval)}</span></td>
+      <td>${escapeHtml(row.desc)}</td>
+      <td class="cell-mono">${escapeHtml(row.execTime)}</td>
+      <td class="cell-mono">${escapeHtml(row.uploadDate)}</td>
+    `;
+    return tr;
+  }
+
+  /* ==========================================================================
+     רינדור קבוצות תוצאה
+     ========================================================================== */
+  function renderResults(rows) {
+    resultsContainer.innerHTML = '';
+
+    if (rows.length === 0) {
+      resultsContainer.hidden = true;
+      emptyState.hidden = false;
+      resultsNote.textContent = 'לא נמצאו רשומות התואמות את הקריטריונים.';
+      updateStats([]);
+      return;
+    }
+
+    emptyState.hidden = true;
+    resultsContainer.hidden = false;
+
+    // קיבוץ לפי כותרת קבוצה בשימור סדר ההופעה
+    const groups = new Map();
+    rows.forEach((row) => {
+      if (!groups.has(row.group)) groups.set(row.group, []);
+      groups.get(row.group).push(row);
+    });
+
+    let groupIndex = 0;
+
+    groups.forEach((groupRows, groupName) => {
+      const accent = GROUP_ACCENTS[groupIndex % GROUP_ACCENTS.length];
+      const errorCount = groupRows.filter((r) => r.checkStatus === 'err').length;
+
+      const section = document.createElement('section');
+      section.className = 'group fade-in';
+      section.dataset.collapsed = String(!allExpanded);
+      section.style.setProperty('--group-accent', accent);
+      section.style.animationDelay = `${Math.min(groupIndex * 80, 400)}ms`;
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'group__header';
+      header.setAttribute('aria-expanded', String(allExpanded));
+      header.innerHTML = `
+        <span class="group__title">
+          <svg class="group__chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <span class="group__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${groupIconFor(groupName)}</svg>
+          </span>
+          ${escapeHtml(groupName)}
+        </span>
+        <span class="group__meta">
+          <span class="badge badge--ok">${plural(groupRows.length, 'רשומה', 'רשומות')}</span>
+          ${errorCount > 0 ? `<span class="badge badge--err">${plural(errorCount, 'שגיאה', 'שגיאות')}</span>` : ''}
+        </span>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'group__body';
+
+      const bodyInner = document.createElement('div');
+      bodyInner.className = 'group__body-inner';
+
+      const tableWrap = document.createElement('div');
+      tableWrap.className = 'table-wrap';
+
+      const table = document.createElement('table');
+      table.className = 'data-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th scope="col">מספר SAP</th>
+            <th scope="col">זיק SAP</th>
+            <th scope="col">תיאור ההעלאה</th>
+            <th scope="col">בעצב</th>
+            <th scope="col">סטטוס בדיקה והנחה</th>
+            <th scope="col">פריט / תיאור</th>
+            <th scope="col">זמן ביצוע בדיקה והנחה</th>
+            <th scope="col">עדכון אחרון</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+
+      const tbody = table.querySelector('tbody');
+      groupRows.forEach((row, ri) => {
+        const tr = buildRow(row);
+        tr.style.animationDelay = `${Math.min(ri * 40, 320)}ms`;
+        tbody.appendChild(tr);
+      });
+
+      tableWrap.appendChild(table);
+      bodyInner.appendChild(tableWrap);
+      body.appendChild(bodyInner);
+      section.appendChild(header);
+      section.appendChild(body);
+      resultsContainer.appendChild(section);
+
+      // כינוס/פרישה בלחיצה
+      header.addEventListener('click', () => {
+        const collapsed = section.dataset.collapsed === 'true';
+        section.dataset.collapsed = String(!collapsed);
+        header.setAttribute('aria-expanded', String(collapsed));
+      });
+
+      groupIndex += 1;
+    });
+
+    resultsNote.textContent = `נמצאו ${plural(rows.length, 'רשומה', 'רשומות')} ב-${plural(groups.size, 'קבוצה', 'קבוצות')}.`;
+    updateStats(rows);
+    applyFilter(); // החילת טוגל/סינון קיים על התוצאות החדשות
+  }
+
+  /* ==========================================================================
+     עדכון סטטיסטיקות + תתי־כותרות אחוזים + תג ניווט
+     ========================================================================== */
+  function updateStats(rows) {
+    const total = rows.length;
+    const okCount   = rows.filter((r) => r.checkStatus === 'ok').length;
+    const warnCount = rows.filter((r) => r.checkStatus === 'warn').length;
+    const errCount  = rows.filter((r) => r.checkStatus === 'err').length;
+
+    animateValue(statEls.total, total);
+    animateValue(statEls.ok, okCount);
+    animateValue(statEls.warn, warnCount);
+    animateValue(statEls.err, errCount);
+
+    if (total > 0) {
+      const pct = (n) => `${Math.round((n / total) * 100)}% מהרשומות`;
+      subEls.total.textContent = 'בתוצאה הנוכחית';
+      subEls.ok.textContent = pct(okCount);
+      subEls.warn.textContent = pct(warnCount);
+      subEls.err.textContent = pct(errCount);
+
+      navBadge.hidden = false;
+      navBadge.textContent = total;
+    } else {
+      subEls.total.textContent = '—';
+      subEls.ok.textContent = '—';
+      subEls.warn.textContent = '—';
+      subEls.err.textContent = '—';
+      navBadge.hidden = true;
+    }
+  }
+
+  /* ==========================================================================
+     סינון חי — משלב טוגל סטטוס + שאילתת טקסט
+     ========================================================================== */
+  function applyFilter() {
+    const query = filterInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    resultsContainer.querySelectorAll('.group').forEach((group) => {
+      let groupVisible = 0;
+      group.querySelectorAll('tbody tr').forEach((tr) => {
+        const matchStatus = statusPasses(tr.dataset.status);
+        const matchQuery = !query || tr.dataset.searchText.includes(query);
+        const visible = matchStatus && matchQuery;
+        tr.hidden = !visible;
+        if (visible) groupVisible += 1;
+      });
+      group.hidden = groupVisible === 0;
+      visibleCount += groupVisible;
+    });
+
+    emptyState.hidden = visibleCount !== 0 || resultsContainer.hidden;
+
+    if (query || statusFilter !== 'all') {
+      const filterLabel = statusFilter === 'ok' ? 'תקין' : statusFilter === 'bad' ? 'לקוי' : null;
+      const parts = [`${plural(visibleCount, 'רשומה', 'רשומות')} מוצגות`];
+      if (filterLabel) parts.push(`סינון: ${filterLabel}`);
+      if (query) parts.push(`חיפוש: "${filterInput.value.trim()}"`);
+      resultsNote.textContent = `${parts.join(' · ')}.`;
+    } else {
+      resultsNote.textContent = `נמצאו ${plural(allRows.length, 'רשומה', 'רשומות')}.`;
+    }
+  }
+
+  /* ==========================================================================
+     ייצוא CSV (עם BOM לעברית תקינה ב-Excel) — מייצא את השורות הגלויות
+     ========================================================================== */
+  function exportCsv() {
+    const query = filterInput.value.trim().toLowerCase();
+    const visibleRows = allRows.filter((row) => {
+      if (!statusPasses(row.checkStatus)) return false;
+      return !query || `${row.sap} ${row.link} ${row.desc} ${row.note}`.toLowerCase().includes(query);
+    });
+
+    if (visibleRows.length === 0) {
+      showToast('אין נתונים לייצוא.', 'error');
+      return;
+    }
+
+    const headers = ['מספר SAP', 'זיק SAP', 'תיאור ההעלאה', 'בעצב', 'סטטוס בדיקה והנחה', 'פריט / תיאור', 'זמן ביצוע בדיקה והנחה', 'עדכון אחרון'];
+    const lines = [headers.join(',')];
+
+    visibleRows.forEach((row) => {
+      const cells = [row.sap, row.link, row.note,
+        (STATUS_META[row.checkStatus] || {}).label || '', row.approval, row.desc, row.execTime, row.uploadDate];
+      lines.push(cells.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','));
+    });
+
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `בדיקת-זיקות-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    showToast(`יוצאו ${plural(visibleRows.length, 'רשומה', 'רשומות')} בהצלחה.`, 'success');
+  }
+
+  /* ==========================================================================
+     הרחבה / כיווץ הכול
+     ========================================================================== */
+  function toggleExpandAll() {
+    allExpanded = !allExpanded;
+    resultsContainer.querySelectorAll('.group').forEach((group) => {
+      group.dataset.collapsed = String(!allExpanded);
+      const header = group.querySelector('.group__header');
+      if (header) header.setAttribute('aria-expanded', String(allExpanded));
+    });
+  }
+
+  /* ==========================================================================
+     טיפול בשליחת חיפוש — פרמטרים כבצד "שרת"
+     ========================================================================== */
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    if (!validateForm()) {
+      showToast('נא תקן את שדות החיפוש המסומנים.', 'error');
+      return;
+    }
+
+    resultsContainer.hidden = true;
+    emptyState.hidden = true;
+    loadingState.hidden = false;
+    resultsNote.textContent = '';
+
+    setTimeout(() => {
+      loadingState.hidden = true;
+
+      const suit = suitInput.value.trim();
+      const km = kmSelect.value;
+      const link = linkInput.value.trim();
+      const desc = descInput.value.trim().toLowerCase();
+      const list = listInput.value.trim();
+
+      allRows = DEMO_ROWS.filter((row) => {
+        if (suit && row.suit !== suit) return false;
+        if (km && row.km !== km) return false;
+        if (link && row.link !== link) return false;
+        if (list && row.list !== list) return false;
+        if (desc && !(`${row.desc} ${row.note}`.toLowerCase().includes(desc))) return false;
+        return true;
+      });
+
+      renderResults(allRows);
+      filterInput.value = '';
+
+      if (allRows.length > 0) {
+        showToast(`נמצאו ${plural(allRows.length, 'רשומה', 'רשומות')}.`, 'success');
+      } else {
+        showToast('לא נמצאו תוצאות לחיפוש זה.', 'info');
+      }
+    }, 700);
+  });
+
+  /* ==========================================================================
+     ניקוי טופס — כולל איפוס טוגלים
+     ========================================================================== */
+  searchForm.addEventListener('reset', () => {
+    formError.hidden = true;
+    linkInput.removeAttribute('aria-invalid');
+    listInput.removeAttribute('aria-invalid');
+
+    statusFilter = 'all';
+    filterOkBtn.setAttribute('aria-pressed', 'false');
+    filterBadBtn.setAttribute('aria-pressed', 'false');
+
+    allRows = [];
+    resultsContainer.hidden = true;
+    emptyState.hidden = true;
+    loadingState.hidden = true;
+    filterInput.value = '';
+    resultsNote.textContent = 'הרץ חיפוש כדי להציג תוצאות.';
+    updateStats([]);
+  });
+
+  /* ==========================================================================
+     מאזינים כלליים
+     ========================================================================== */
+  filterInput.addEventListener('input', applyFilter);
+  exportBtn.addEventListener('click', exportCsv);
+  expandAllBtn.addEventListener('click', toggleExpandAll);
+
+  filterInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') event.preventDefault();
+  });
+
+  /* ==========================================================================
+     מצב הדגמה (#demo בכתובת) — ריצה אוטומטית של חיפוש
+     נבדק גם בגלילת hash בלי רענון דף
+     ========================================================================== */
+  function runDemoSearch() {
+    linkInput.value = '2117069';
+    searchForm.requestSubmit();
+  }
+
+  if (window.location.hash === '#demo') {
+    runDemoSearch();
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#demo') runDemoSearch();
+  });
+})();
+
+</script>
+</body>
+</html>
